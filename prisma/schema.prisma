@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id            String    @id @default(uuid())
+  displayName   String    @db.VarChar(30)
+  avatarUrl     String?
+  email         String?
+  provider      String
+  providerId    String
+  bio           String?   @db.VarChar(100)
+  role          String    @default("user")
+  isBanned      Boolean   @default(false)
+  nameChangedAt DateTime?
+  createdAt     DateTime  @default(now())
+
+  entries       Entry[]
+  votes         Vote[]
+  comments      Comment[]
+  reports       Report[]
+  notifications Notification[]
+
+  @@unique([provider, providerId])
+  @@map("users")
+}
+
+model Round {
+  id           Int      @id @default(autoincrement())
+  roundNumber  Int
+  year         Int
+  month        Int
+  weekOfMonth  Int
+  startsAt     DateTime
+  endsAt       DateTime
+  isGrandFinal Boolean  @default(false)
+  status       String   @default("upcoming")
+
+  entries      Entry[]
+
+  @@map("rounds")
+}
+
+model Entry {
+  id           String   @id @default(uuid())
+  userId       String?
+  roundId      Int
+  title        String   @db.VarChar(60)
+  description  String?  @db.VarChar(500)
+  url          String
+  thumbnailUrl String
+  category     String
+  aiTools      String[]
+  tags         String[]
+  githubUrl    String?
+  buildHours   Int?
+  urlEdited    Boolean  @default(false)
+  isHidden     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  user          User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  round         Round          @relation(fields: [roundId], references: [id])
+  votes         Vote[]
+  comments      Comment[]
+  reports       Report[]
+  snapshots     ScoreSnapshot[]
+
+  @@map("entries")
+}
+
+model Vote {
+  id        String   @id @default(uuid())
+  userId    String
+  entryId   String
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entry     Entry    @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, entryId])
+  @@map("votes")
+}
+
+model ScoreSnapshot {
+  id          Int      @id @default(autoincrement())
+  entryId     String
+  periodType  String
+  periodKey   String
+  voteCount   Int      @default(0)
+  bonusScore  Int      @default(0)
+  totalScore  Int      @default(0)
+  rank        Int?
+  snapshotAt  DateTime @default(now())
+
+  entry       Entry    @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@unique([entryId, periodType, periodKey])
+  @@map("score_snapshots")
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  entryId   String
+  userId    String?
+  content   String   @db.VarChar(300)
+  isDeleted Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  entry     Entry    @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("comments")
+}
+
+model Report {
+  id         String   @id @default(uuid())
+  reporterId String?
+  entryId    String
+  reason     String
+  detail     String?
+  status     String   @default("pending")
+  createdAt  DateTime @default(now())
+
+  reporter   User?    @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+  entry      Entry    @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@map("reports")
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  type      String
+  payload   Json?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
