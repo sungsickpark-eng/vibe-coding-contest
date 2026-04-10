@@ -1,0 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap');
+
+.landing-vibe {
+  --landing-primary: #ecb2ff;
+  --landing-primary-strong: #8800b9;
+  --landing-secondary: #7df4ff;
+  --landing-tertiary: #e9c400;
+  --landing-surface: #131318;
+  --landing-surface-2: #1f1f25;
+  --landing-surface-3: #2a292f;
+  --landing-outline: #494456;
+  font-family: "Inter", sans-serif;
+  background: var(--landing-surface);
+  color: #e4e1e9;
+}
+
+.landing-headline {
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.landing-label {
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+.landing-vibe-text {
+  background: linear-gradient(135deg, var(--landing-primary) 0%, var(--landing-primary-strong) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.landing-glass {
+  background: rgba(31, 31, 37, 0.4);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}

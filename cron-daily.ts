@@ -45,6 +45,11 @@ async function runDailySnapshot(kstNow: Date) {
 
   console.log(`[Cron] 일간 스냅샷 시작: ${periodKey}`)
 
+  if (!redis) {
+    console.log('[Cron] Redis 미설정으로 일간 스냅샷을 건너뜁니다')
+    return
+  }
+
   // Redis에서 일간 랭킹 가져오기
   const rankingKey = `ranking:daily:${periodKey}`
   const topEntries = await redis.zrange(rankingKey, 0, 99, { rev: true, withScores: true })

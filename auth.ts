@@ -3,15 +3,23 @@ import Google from 'next-auth/providers/google'
 import Kakao from 'next-auth/providers/kakao'
 import { prisma } from '@/lib/db'
 
+const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim() ?? 'missing-google-client-id'
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim() ?? 'missing-google-client-secret'
+const kakaoClientId = process.env.KAKAO_CLIENT_ID?.trim() ?? 'missing-kakao-client-id'
+const kakaoClientSecret = process.env.KAKAO_CLIENT_SECRET?.trim() ?? 'missing-kakao-client-secret'
+const authSecret = process.env.AUTH_SECRET?.trim() ?? process.env.NEXTAUTH_SECRET?.trim()
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  secret: authSecret,
+  trustHost: true,
   providers: [
     Google({
-      clientId: process.env.GOOGLE_CLIENT_ID!,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      clientId: googleClientId,
+      clientSecret: googleClientSecret,
     }),
     Kakao({
-      clientId: process.env.KAKAO_CLIENT_ID!,
-      clientSecret: process.env.KAKAO_CLIENT_SECRET!,
+      clientId: kakaoClientId,
+      clientSecret: kakaoClientSecret,
     }),
   ],
   callbacks: {
