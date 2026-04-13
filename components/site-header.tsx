@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { logout } from "@/lib/auth-actions";
 
 const navItems = [
+  { href: "/entries", label: "전체 출품작" },
   { href: "/ranking/daily", label: "일간" },
   { href: "/ranking/weekly", label: "주간" },
   { href: "/ranking/monthly", label: "월간" },

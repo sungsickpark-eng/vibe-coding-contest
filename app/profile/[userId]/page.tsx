@@ -50,7 +50,9 @@ export default async function ProfilePage({ params }: PageProps) {
             {entries.map((entry) => (
               <article key={entry.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
                 <div className="grid gap-4 p-4 md:grid-cols-[200px_1fr] md:items-start">
-                  <img src={entry.thumbnailUrl} alt={`${entry.title} 썸네일`} className="h-36 w-full rounded-2xl object-cover md:h-32" />
+                  <div className="flex h-36 w-full items-center justify-center overflow-hidden rounded-2xl bg-slate-100 md:h-32">
+                    <img src={entry.thumbnailUrl} alt={`${entry.title} 썸네일`} className="h-full w-full object-contain" />
+                  </div>
 
                   <div className="flex flex-col gap-3">
                     <div className="flex flex-wrap items-start justify-between gap-3">

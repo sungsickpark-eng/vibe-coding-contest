@@ -6,7 +6,7 @@ import { signIn } from "@/auth";
 
 async function loginWithProvider(provider: "google" | "kakao") {
   try {
-    await signIn(provider, { redirectTo: "/dashboard" });
+    await signIn(provider, { redirectTo: "/" });
   } catch (error) {
     if (error instanceof AuthError) {
       console.error("OAuth sign-in failed", error.type);

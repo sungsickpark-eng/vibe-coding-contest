@@ -128,3 +128,31 @@
     @apply font-sans;
   }
 }
+
+/* Keep submit thumbnail preview fully contained in its frame. */
+.submit-thumbnail-preview-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain !important;
+  object-position: center;
+}
+
+/* Backward-compatible override for older submit preview markup. */
+img.h-52.w-full.object-cover[alt="업로드된 썸네일 미리보기"] {
+  object-fit: contain !important;
+  object-position: center;
+}
+
+/* Prevent submit edit form controls from escaping the centered card width. */
+.submit-form-shell {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.submit-form-shell input,
+.submit-form-shell textarea,
+.submit-form-shell select,
+.submit-form-shell .thumbnail-preview-frame {
+  max-width: 100%;
+}

@@ -24,6 +24,7 @@ model User {
   comments      Comment[]
   reports       Report[]
   notifications Notification[]
+  prizes        Prize[]
 
   @@unique([provider, providerId])
   @@map("users")
@@ -41,8 +42,26 @@ model Round {
   status       String   @default("upcoming")
 
   entries      Entry[]
+  prizes       Prize[]
 
   @@map("rounds")
+}
+
+model Prize {
+  id          String   @id @default(uuid())
+  roundId     Int
+  rank        Int
+  title       String   @db.VarChar(80)
+  description String   @db.VarChar(300)
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  round       Round    @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  createdBy   User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([roundId, rank])
+  @@map("prizes")
 }
 
 model Entry {

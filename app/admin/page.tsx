@@ -1,8 +1,8 @@
 import { auth } from "@/auth";
-import { moderateReport } from "@/app/admin/actions";
+import { moderateReport, registerWeeklyPrizes } from "@/app/admin/actions";
 import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/site-header";
-import { getAdminDashboardStats, getPendingReports } from "@/lib/contest-data";
+import { getAdminDashboardStats, getPendingReports, getWeeklyPrizes } from "@/lib/contest-data";
 
 type PageProps = {
   searchParams?: Promise<{
@@ -20,6 +20,10 @@ function getStatusMessage(status?: string) {
       return "작품을 비공개 처리하고 신고를 종료했습니다.";
     case "missing":
       return "처리 대상 신고를 찾지 못했습니다.";
+    case "prize-saved":
+      return "이번주 상품이 저장되었습니다.";
+    case "prize-invalid":
+      return "상품 제목/설명을 모두 입력해주세요.";
     default:
       return "";
   }
@@ -28,7 +32,11 @@ function getStatusMessage(status?: string) {
 export default async function AdminPage({ searchParams }: PageProps) {
   const session = await auth();
   const resolvedSearchParams = searchParams ? await searchParams : undefined;
-  const [pendingReports, adminStats] = await Promise.all([getPendingReports(), getAdminDashboardStats()]);
+  const [pendingReports, adminStats, weeklyPrizes] = await Promise.all([
+    getPendingReports(),
+    getAdminDashboardStats(),
+    getWeeklyPrizes(),
+  ]);
   const statusMessage = getStatusMessage(resolvedSearchParams?.status);
 
   return (
@@ -63,6 +71,37 @@ export default async function AdminPage({ searchParams }: PageProps) {
               <p className="mt-2 text-2xl font-bold">{adminStats.activeUsers.toLocaleString("ko-KR")}</p>
             </div>
           </div>
+
+          <section className="mt-6 rounded-2xl border border-amber-200 bg-amber-50/50 p-4">
+            <h2 className="text-lg font-semibold text-amber-900">이번주 상품 등록</h2>
+            <p className="mt-1 text-sm text-amber-900/80">메인 페이지에 노출될 1~3위 상품 정보를 등록합니다.</p>
+
+            <form action={registerWeeklyPrizes} className="mt-4 grid gap-4">
+              {weeklyPrizes.map((prize) => (
+                <div key={prize.rank} className="grid gap-2 rounded-xl border border-amber-200 bg-white p-3">
+                  <p className="text-sm font-semibold text-slate-800">{prize.rank}위 상품</p>
+                  <input
+                    name={`rank${prize.rank}Title`}
+                    defaultValue={prize.title}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    placeholder={`${prize.rank}위 상품 제목`}
+                    required
+                  />
+                  <textarea
+                    name={`rank${prize.rank}Description`}
+                    defaultValue={prize.description}
+                    className="min-h-20 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    placeholder={`${prize.rank}위 상품 설명`}
+                    maxLength={300}
+                    required
+                  />
+                </div>
+              ))}
+              <div>
+                <Button type="submit">상품 저장</Button>
+              </div>
+            </form>
+          </section>
 
           <div className="mt-6 space-y-3">
             {pendingReports.map((report) => (

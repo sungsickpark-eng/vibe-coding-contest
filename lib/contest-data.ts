@@ -50,6 +50,19 @@ export type AdminDashboardStats = {
   activeUsers: number;
 };
 
+export type BrowseEntryItem = ContestEntry & {
+  createdAtText: string;
+  createdAtDate: string;
+  hasVoted: boolean;
+  isOwnEntry: boolean;
+};
+
+export type WeeklyPrizeItem = {
+  rank: number;
+  title: string;
+  description: string;
+};
+
 type DbEntry = {
   id: string;
   userId: string | null;
@@ -168,6 +181,102 @@ export async function getFeaturedContestEntries(limit = 6): Promise<ContestEntry
   }
 
   return featuredEntries.slice(0, limit).map(mapMockEntry);
+}
+
+export async function getBrowseEntries({
+  name,
+  date,
+  viewerUserId,
+  limit = 200,
+}: {
+  name?: string;
+  date?: string;
+  viewerUserId?: string;
+  limit?: number;
+} = {}): Promise<BrowseEntryItem[]> {
+  const normalizedName = name?.trim() ?? "";
+  const normalizedDate = date?.trim() ?? "";
+
+  try {
+    const where: {
+      isHidden: boolean;
+      title?: { contains: string; mode: "insensitive" };
+      createdAt?: { gte: Date; lt: Date };
+    } = {
+      isHidden: false,
+    };
+
+    if (normalizedName) {
+      where.title = {
+        contains: normalizedName,
+        mode: "insensitive",
+      };
+    }
+
+    if (normalizedDate) {
+      const start = new Date(`${normalizedDate}T00:00:00`);
+
+      if (!Number.isNaN(start.getTime())) {
+        const end = new Date(start);
+        end.setDate(end.getDate() + 1);
+        where.createdAt = {
+          gte: start,
+          lt: end,
+        };
+      }
+    }
+
+    const entries = await prisma.entry.findMany({
+      where,
+      include: {
+        user: { select: { displayName: true } },
+        _count: { select: { votes: true, comments: true } },
+        ...(viewerUserId
+          ? {
+              votes: {
+                where: { userId: viewerUserId },
+                select: { id: true },
+                take: 1,
+              },
+            }
+          : {}),
+      },
+      orderBy: { createdAt: "desc" },
+      take: limit,
+    });
+
+    if (entries.length > 0) {
+      return entries.map((entry: DbEntry) => ({
+        ...mapDbEntry(entry),
+        createdAtText: entry.createdAt.toLocaleDateString("ko-KR"),
+        createdAtDate: entry.createdAt.toISOString().slice(0, 10),
+        hasVoted: viewerUserId ? Boolean((entry as DbEntry & { votes?: { id: string }[] }).votes?.length) : false,
+        isOwnEntry: viewerUserId ? entry.userId === viewerUserId : false,
+      }));
+    }
+  } catch {
+    // Fallback to mock entries below.
+  }
+
+  const now = Date.now();
+  const fallback = featuredEntries.map((entry, index) => {
+    const createdAt = new Date(now - index * 24 * 60 * 60 * 1000);
+    return {
+      ...mapMockEntry(entry),
+      createdAtText: createdAt.toLocaleDateString("ko-KR"),
+      createdAtDate: createdAt.toISOString().slice(0, 10),
+      hasVoted: false,
+      isOwnEntry: false,
+    };
+  });
+
+  return fallback
+    .filter((entry) => {
+      const matchesName = normalizedName ? entry.title.toLowerCase().includes(normalizedName.toLowerCase()) : true;
+      const matchesDate = normalizedDate ? entry.createdAtDate === normalizedDate : true;
+      return matchesName && matchesDate;
+    })
+    .slice(0, limit);
 }
 
 export async function getRankingEntries(period: RankingPeriod, limit = 100): Promise<ContestEntry[]> {
@@ -304,6 +413,30 @@ export async function getEntryVoteState(entryId: string, userId?: string): Promi
       hasVoted: false,
       isPersisted: false,
     };
+  }
+}
+
+export async function getVotedEntryIds(userId: string | undefined, entryIds: string[]): Promise<string[]> {
+  if (!userId || entryIds.length === 0) {
+    return [];
+  }
+
+  try {
+    const votes = await prisma.vote.findMany({
+      where: {
+        userId,
+        entryId: {
+          in: entryIds,
+        },
+      },
+      select: {
+        entryId: true,
+      },
+    });
+
+    return votes.map((vote) => vote.entryId);
+  } catch {
+    return [];
   }
 }
 
@@ -479,4 +612,38 @@ export async function ensureActiveRound() {
       status: "active",
     },
   });
+}
+
+export async function getWeeklyPrizes(): Promise<WeeklyPrizeItem[]> {
+  const fallback: WeeklyPrizeItem[] = [
+    { rank: 1, title: "프리미엄 상품 + 명예의 전당 배지", description: "주간 1위에게 제공되는 대표 리워드입니다." },
+    { rank: 2, title: "스페셜 굿즈 + 주간 우수작 배지", description: "주간 2위에게 제공되는 스페셜 리워드입니다." },
+    { rank: 3, title: "기념 리워드 + TOP3 인증 배지", description: "주간 3위에게 제공되는 기념 리워드입니다." },
+  ];
+
+  try {
+    const activeRound = await prisma.round.findFirst({ where: { status: "active" } });
+
+    if (!activeRound) {
+      return fallback;
+    }
+
+    const prizes = await prisma.prize.findMany({
+      where: { roundId: activeRound.id },
+      orderBy: { rank: "asc" },
+      take: 3,
+    });
+
+    if (prizes.length === 3) {
+      return prizes.map((prize) => ({
+        rank: prize.rank,
+        title: prize.title,
+        description: prize.description,
+      }));
+    }
+  } catch {
+    // Use fallback prize text when DB data is unavailable.
+  }
+
+  return fallback;
 }

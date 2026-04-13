@@ -29,6 +29,8 @@ export const prisma = new Proxy({} as PrismaClient, {
   get(_target, prop, receiver) {
     const client = getPrismaClient() as unknown as Record<PropertyKey, unknown>
     const value = Reflect.get(client, prop, receiver)
-    return typeof value === 'function' ? (value as Function).bind(client) : value
+    return typeof value === 'function'
+      ? (value as (...args: unknown[]) => unknown).bind(client)
+      : value
   },
 }) as PrismaClient

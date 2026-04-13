@@ -48,13 +48,13 @@ export default async function LandingPage() {
               <span className="landing-vibe-text">바이브코딩</span>대회
             </h1>
             <p className="mx-auto mt-8 max-w-2xl text-base text-slate-400 md:text-xl">
-              AI와 함께 감(vibe)으로 만드는 코딩 축제. 논리보다 감각, 코드보다 결과물로 증명하세요.
+              AI와 함께 감(vibe)으로 만드는 코딩 축제. <br />논리보다 감각, 코드보다 결과물로 증명하세요.
             </p>
             <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <Link href="/submit" className="landing-label w-full rounded-xl bg-gradient-to-br from-[#ecb2ff] to-[#8800b9] px-8 py-4 text-center text-sm font-extrabold uppercase tracking-[0.08em] text-[#320047] shadow-[0_16px_34px_rgba(136,0,185,0.35)] sm:w-auto">
                 지금 출품하기
               </Link>
-              <Link href="/" className="landing-label w-full rounded-xl border border-white/20 bg-white/5 px-8 py-4 text-center text-sm font-bold uppercase tracking-[0.08em] text-white sm:w-auto">
+              <Link href="/?guest=1" className="landing-label w-full rounded-xl border border-white/20 bg-white/5 px-8 py-4 text-center text-sm font-bold uppercase tracking-[0.08em] text-white sm:w-auto">
                 시작하기
               </Link>
             </div>
@@ -67,7 +67,9 @@ export default async function LandingPage() {
             {topProjects.map((project, index) => (
               <article key={project.id} className="landing-glass overflow-hidden rounded-3xl border border-white/10 p-4">
                 <Link href={`/entry/${project.id}`}>
-                  <img src={project.thumbnailUrl} alt={project.title} className="h-56 w-full rounded-2xl object-cover" referrerPolicy="no-referrer" />
+                  <div className="flex h-56 w-full items-center justify-center overflow-hidden rounded-2xl bg-black/20">
+                    <img src={project.thumbnailUrl} alt={project.title} className="h-full w-full object-contain" referrerPolicy="no-referrer" />
+                  </div>
                   <p className="landing-label mt-4 text-xs font-bold uppercase tracking-[0.14em] text-slate-400">#{index + 1}</p>
                   <h3 className="landing-headline mt-1 text-2xl font-bold">{project.title}</h3>
                   <p className="mt-1 text-sm text-slate-400">By {project.author}</p>
@@ -87,7 +89,9 @@ export default async function LandingPage() {
             {submissions.map((submission, index) => (
               <article key={submission.id} className={`${index === 0 ? "lg:col-span-2 lg:row-span-2" : ""} overflow-hidden rounded-3xl border border-white/10 bg-[#2a292f]`}>
                 <Link href={`/entry/${submission.id}`}>
-                  <img src={submission.thumbnailUrl} alt={submission.title} className={`${index === 0 ? "h-[380px]" : "h-48"} w-full object-cover`} referrerPolicy="no-referrer" />
+                  <div className={`${index === 0 ? "h-[380px]" : "h-48"} flex w-full items-center justify-center overflow-hidden bg-black/20`}>
+                    <img src={submission.thumbnailUrl} alt={submission.title} className="h-full w-full object-contain" referrerPolicy="no-referrer" />
+                  </div>
                   <div className="p-4">
                     <div className="mb-3 flex flex-wrap gap-2">
                       {(submission.aiTools.length > 0 ? submission.aiTools : submission.tags).slice(0, 3).map((tag) => (

@@ -113,7 +113,7 @@ export function SubmitForm({ isAdmin, editableEntry = null }: SubmitFormProps) {
   };
 
   return (
-    <form action={submitEntry} className="mt-6 space-y-4">
+    <form action={submitEntry} className="submit-form-shell mt-6 space-y-4">
       {editableEntry ? <input type="hidden" name="entryId" value={editableEntry.id} /> : null}
       {isAdmin ? (
         <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-700">
@@ -121,7 +121,7 @@ export function SubmitForm({ isAdmin, editableEntry = null }: SubmitFormProps) {
         </div>
       ) : null}
 
-      <fieldset disabled={isAdmin} className="space-y-4 disabled:cursor-not-allowed disabled:opacity-60">
+      <fieldset disabled={isAdmin} className="space-y-4 min-w-0 max-w-full disabled:cursor-not-allowed disabled:opacity-60">
       <label className="block">
         <span className="mb-1 block text-sm font-medium">제목</span>
         <input name="title" className="w-full rounded-xl border border-slate-300 px-3 py-2" placeholder="최대 60자" defaultValue={editableEntry?.title ?? ""} required />
@@ -167,8 +167,14 @@ export function SubmitForm({ isAdmin, editableEntry = null }: SubmitFormProps) {
         </div>
 
         {thumbnailUrl ? (
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-            <img src={thumbnailUrl} alt="업로드된 썸네일 미리보기" className="h-52 w-full object-cover" />
+          <div className="thumbnail-preview-frame overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div className="flex h-52 w-full items-center justify-center overflow-hidden bg-slate-100">
+              <img
+                src={thumbnailUrl}
+                alt="업로드된 썸네일 미리보기"
+                className="submit-thumbnail-preview-image"
+              />
+            </div>
             <div className="flex flex-col gap-3 border-t border-slate-200 p-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="min-w-0 flex-1 truncate text-sm text-slate-600">{thumbnailUrl}</p>
               <Button

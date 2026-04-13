@@ -70,7 +70,9 @@ export default async function DashboardPage({ searchParams }: PageProps) {
             {myEntries.map((entry) => (
               <article key={entry.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
                 <div className="grid gap-4 p-4 md:grid-cols-[180px_1fr] md:items-start">
-                  <img src={entry.thumbnailUrl} alt={`${entry.title} 썸네일`} className="h-32 w-full rounded-2xl object-cover md:h-28" />
+                  <div className="flex h-32 w-full items-center justify-center overflow-hidden rounded-2xl bg-slate-100 md:h-28">
+                    <img src={entry.thumbnailUrl} alt={`${entry.title} 썸네일`} className="h-full w-full object-contain" />
+                  </div>
                   <div className="flex flex-col gap-3">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
