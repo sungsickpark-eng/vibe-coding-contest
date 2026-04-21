@@ -14,6 +14,8 @@ type RoundInfo = {
   label: string;
   deadlineText: string;
   dDayText: string;
+  weekNumber: number;
+  dayNumber: number;
 };
 
 type EntryVoteState = {
@@ -97,9 +99,19 @@ function formatDeadline(date: Date) {
 }
 
 function formatDday(date: Date) {
-  const diff = date.getTime() - Date.now();
+  const now = Date.now();
+  const diff = date.getTime() - now;
   const days = Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
   return `D-${days}`;
+}
+
+/**
+ * 주차를 계산하는 표준 함수 (월요일 시작 기준)
+ */
+function getWeekOfMonth(date: Date) {
+  const firstDay = new Date(date.getFullYear(), date.getMonth(), 1);
+  const dayOfWeek = firstDay.getDay() || 7; // 월:1, ..., 일:7
+  return Math.ceil((date.getDate() + dayOfWeek - 1) / 7);
 }
 
 function mapDbEntry(entry: DbEntry, score?: number): ContestEntry {
@@ -131,6 +143,12 @@ function mapMockEntry(entry: ContestEntry): ContestEntry {
 }
 
 export async function getCurrentRoundInfo(): Promise<RoundInfo> {
+  const now = new Date();
+  // 1. 현재 요일 계산 (월요일=1, ..., 일요일=7)
+  const dayNumber = now.getDay() === 0 ? 7 : now.getDay();
+  // 2. 이번 달의 몇 번째 주인지 계산
+  const weekNumber = getWeekOfMonth(now);
+
   try {
     const round = await prisma.round.findFirst({
       where: { status: "active" },
@@ -138,22 +156,32 @@ export async function getCurrentRoundInfo(): Promise<RoundInfo> {
     });
 
     if (round) {
+      // 만약 종료일이 이미 지났다면, 이번 주 일요일로 가상 설정하여 D-Day 표시 유지
+      const endsAt = round.endsAt < now ? new Date(now.getTime() + (7 - dayNumber) * 24 * 60 * 60 * 1000) : round.endsAt;
+
       return {
         id: round.id,
-        label: formatRoundLabel(round.year, round.month, round.weekOfMonth),
-        deadlineText: formatDeadline(round.endsAt),
-        dDayText: formatDday(round.endsAt),
+        label: formatRoundLabel(now.getFullYear(), now.getMonth() + 1, weekNumber),
+        deadlineText: formatDeadline(endsAt),
+        dDayText: formatDday(endsAt),
+        weekNumber: weekNumber,
+        dayNumber: dayNumber,
       };
     }
   } catch {
-    // Fallback to mock label below.
+    // Fallback if DB fails
   }
 
-  const fallbackDeadline = new Date("2026-04-12T23:59:00+09:00");
+  const nextSunday = new Date(now);
+  nextSunday.setDate(now.getDate() + (7 - dayNumber));
+  nextSunday.setHours(23, 59, 59, 999);
+
   return {
-    label: "2026년 4월 2회차",
-    deadlineText: formatDeadline(fallbackDeadline),
-    dDayText: formatDday(fallbackDeadline),
+    label: `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${weekNumber}회차`,
+    deadlineText: formatDeadline(nextSunday),
+    dDayText: formatDday(nextSunday),
+    weekNumber: weekNumber,
+    dayNumber: dayNumber,
   };
 }
 

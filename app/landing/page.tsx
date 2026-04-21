@@ -40,7 +40,7 @@ export default async function LandingPage() {
           <div className="relative z-10 mx-auto max-w-4xl text-center">
             <div className="landing-label mb-7 inline-flex items-center gap-2 rounded-full border border-[#ecb2ff]/30 bg-[#ecb2ff]/10 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-[#ecb2ff]">
               <span className="h-2 w-2 rounded-full bg-[#ecb2ff]" />
-              {roundInfo.label} 진행 중 · {roundInfo.dDayText}
+              {roundInfo.weekNumber}주차 {roundInfo.dayNumber}일차 진행 중 · {roundInfo.dDayText}
             </div>
             <h1 className="landing-headline text-5xl font-black italic leading-none tracking-tight md:text-8xl">
               천하제일
